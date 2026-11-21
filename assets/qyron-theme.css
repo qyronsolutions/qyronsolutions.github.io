@@ -1,0 +1,91 @@
+/* QYRON shared theme v1.0: the single source of colour, type, radius and spacing tokens for every
+   QYRON / FarmGuard UI (FG100 app :8781, Mission Control :8091, dashboard :5050, NOVA :8780).
+   Tokens only (custom properties on :root, @font-face, opt-in .q-* classes). It sets no layout on
+   any existing element, so linking it changes nothing until a page uses var(--q-*).
+   Fonts load from ./fonts/ beside this file; every server ships that folder next to its copy. */
+@font-face{font-family:"Satoshi";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/Satoshi-400.woff2") format("woff2")}
+@font-face{font-family:"Satoshi";font-weight:500;font-style:normal;font-display:swap;src:url("fonts/Satoshi-500.woff2") format("woff2")}
+@font-face{font-family:"Satoshi";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/Satoshi-700.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url("fonts/Inter-400.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:500;font-display:swap;src:url("fonts/Inter-500.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url("fonts/Inter-600.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:700;font-display:swap;src:url("fonts/Inter-700.woff2") format("woff2")}
+@font-face{font-family:"Rajdhani";font-weight:500;font-display:swap;src:url("fonts/Rajdhani-500.woff2") format("woff2")}
+@font-face{font-family:"Rajdhani";font-weight:600;font-display:swap;src:url("fonts/Rajdhani-600.woff2") format("woff2")}
+@font-face{font-family:"Rajdhani";font-weight:700;font-display:swap;src:url("fonts/Rajdhani-700.woff2") format("woff2")}
+
+:root{
+  color-scheme:dark;
+  /* QYRON Solutions brand 1.0.1 (dark): charcoal #1A1D1F, emerald #00B37E, lime glow #B6F35C, cream #F4F1EA */
+  --q-bg-0:#111315; --q-bg:#15181a; --q-bg-1:#1A1D1F; --q-bg-2:#1f2326;
+  --q-surface:#202427; --q-surface-2:#262b2e; --q-surface-3:#2d3336;
+  --q-bg-gradient:radial-gradient(circle at 62% 16%,#0f3a2c 0%,#1A1D1F 46%,#111315 100%);
+  --q-panel-gradient:linear-gradient(140deg,#22272add,#1b1f21ee);
+  /* lines */
+  --q-line:#323a3c; --q-line-2:#0d6b4f; --q-line-glow:#00B37E;
+  /* text */
+  --q-ink:#F4F1EA; --q-ink-2:#e3dfd6; --q-ink-3:#d0ccc3; --q-muted:#a9b0ac; --q-dim:#80898a;
+  /* accents (legacy names kept so every page that uses them follows the brand) */
+  --q-green:#00B37E; --q-green-2:#00a070; --q-green-deep:#0b4d3a; --q-green-ink:#0d1f18;
+  --q-emerald:#00B37E; --q-lime:#B6F35C; --q-charcoal:#1A1D1F; --q-cream:#F4F1EA;
+  --q-cyan:#B6F35C; --q-teal:#3ccb9a; --q-teal-deep:#0e4f3d;
+  --q-gold:#B6F35C; --q-amber:#f2b33d; --q-gold-deep:#33470f;
+  --q-red:#ff5c5c; --q-coral:#ff7a59; --q-blue:#8fa7b3;
+  --q-white:#ffffff; --q-black:#000000;
+  --q-glow:0 0 20px #00b37e44; --q-shadow:0 5px 30px #0008;
+  /* status (meaning kept: ok / warn / down / info) */
+  --q-ok:#00B37E; --q-warn:#f2b33d; --q-bad:#ff5c5c; --q-info:#B6F35C;
+  /* type: Satoshi (Fontshare, ITF FFL, self-hosted), Inter as fallback */
+  --q-font-ui:"Satoshi","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --q-font-display:"Satoshi","Inter",system-ui,sans-serif;
+  --q-font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --q-fs-min:12px;
+  --q-fs-xs:clamp(12px,0.70rem + 0.15vw,13px);
+  --q-fs-sm:clamp(12px,0.78rem + 0.20vw,14px);
+  --q-fs-md:clamp(14px,0.88rem + 0.25vw,16px);
+  --q-fs-lg:clamp(16px,1.00rem + 0.50vw,20px);
+  --q-fs-xl:clamp(20px,1.20rem + 1.00vw,28px);
+  --q-fs-2xl:clamp(26px,1.50rem + 2.00vw,44px);
+  /* shape and space */
+  --q-r-xs:4px; --q-r-sm:8px; --q-r:12px; --q-r-lg:16px; --q-r-xl:20px; --q-r-pill:999px;
+  --q-space-1:4px; --q-space-2:8px; --q-space-3:12px; --q-space-4:16px; --q-space-5:24px; --q-space-6:32px;
+  --q-tap:44px;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  /* light option: cream */
+  --q-bg-0:#ece8df; --q-bg:#F4F1EA; --q-bg-1:#fbfaf6; --q-bg-2:#efebe2;
+  --q-surface:#ffffff; --q-surface-2:#f7f4ee; --q-surface-3:#eee9df;
+  --q-bg-gradient:radial-gradient(circle at 62% 16%,#dff3e9 0%,#F4F1EA 50%,#ece8df 100%);
+  --q-panel-gradient:linear-gradient(140deg,#ffffffee,#f7f4eeee);
+  --q-line:#d8d2c6; --q-line-2:#9fcdb9; --q-line-glow:#00B37E;
+  --q-ink:#1A1D1F; --q-ink-2:#33383b; --q-ink-3:#454b4e; --q-muted:#5a615e; --q-dim:#737a77;
+  --q-green:#007f5a; --q-green-2:#00B37E; --q-green-deep:#0b4d3a; --q-green-ink:#ffffff;
+  --q-cyan:#4e7a12; --q-teal:#00795a; --q-teal-deep:#0e4f3d; --q-gold:#4e7a12; --q-amber:#9a6400; --q-gold-deep:#eef6d8;
+  --q-red:#c0392b; --q-coral:#c0452b; --q-blue:#4f6b78;
+  --q-ok:#007f5a; --q-warn:#9a6400; --q-bad:#c0392b; --q-info:#4e7a12;
+  --q-glow:0 0 0 transparent; --q-shadow:0 6px 24px #1a1d1f1f;
+}
+
+/* opt-in helpers (only elements that carry these classes are affected) */
+.q-page{margin:0;min-height:100vh;background:var(--q-bg-gradient);color:var(--q-ink);font-family:var(--q-font-ui);font-size:var(--q-fs-md);line-height:1.5}
+.q-panel{background:var(--q-panel-gradient);border:1px solid var(--q-line-2);border-radius:var(--q-r);box-shadow:inset 0 0 18px #02a96a13,var(--q-shadow)}
+.q-title{font-family:var(--q-font-display);letter-spacing:.06em;color:var(--q-ink)}
+.q-muted{color:var(--q-muted)}
+.q-btn{min-height:var(--q-tap);min-width:var(--q-tap);padding:0 var(--q-space-4);border-radius:var(--q-r-sm);border:1px solid var(--q-line);background:var(--q-bg-2);color:var(--q-ink);font:600 var(--q-fs-sm)/1 var(--q-font-ui);cursor:pointer}
+.q-btn:hover,.q-btn:focus-visible{border-color:var(--q-green);outline:none}
+.q-btn-primary{background:var(--q-green);border-color:var(--q-green);color:var(--q-green-ink)}
+.q-input{min-height:var(--q-tap);width:100%;box-sizing:border-box;padding:var(--q-space-2) var(--q-space-3);border-radius:var(--q-r-sm);border:1px solid var(--q-line);background:var(--q-bg-1);color:var(--q-ink);font:var(--q-fs-md) var(--q-font-ui)}
+.q-input:focus{border-color:var(--q-cyan);outline:none}
+.q-chip{display:inline-block;padding:2px 10px;border-radius:var(--q-r-pill);border:1px solid var(--q-line-2);color:var(--q-green);font-size:var(--q-fs-xs)}
+/* 1.0.1: colour emoji fallback (Noto Color Emoji subset, OFL) - the Pi has no emoji font, so emoji drew as tofu boxes */
+@font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:swap;src:url("fonts/QyronEmoji.woff2") format("woff2");unicode-range:U+200D,U+1F30D,U+1F310,U+1F321,U+1F324,U+1F327,U+1F331,U+1F333,U+1F33D,U+1F33E,U+1F33F,U+1F343,U+1F345,U+1F37D,U+1F399,U+1F3A4,U+1F3A5,U+1F3AF,U+1F3C6,U+1F3E0,U+1F3EA,U+1F3ED,U+1F404,U+1F41B,U+1F441,U+1F464,U+1F465,U+1F4A1,U+1F4A6,U+1F4A7,U+1F4AC,U+1F4B0,U+1F4B7,U+1F4BB,U+1F4C1,U+1F4C8,U+1F4C9,U+1F4CA,U+1F4CD,U+1F4DE,U+1F4E1,U+1F4E7,U+1F4F1,U+1F4F6,U+1F4F7,U+1F507,U+1F50A,U+1F50B,U+1F50C,U+1F50D,U+1F511,U+1F512,U+1F513,U+1F514,U+1F525,U+1F527,U+1F534,U+1F535,U+1F552,U+1F5A5,U+1F5C2,U+1F680,U+1F69C,U+1F6A8,U+1F6D2,U+1F6DE,U+1F6E0,U+1F6E1,U+1F6F0,U+1F7E0,U+1F7E1,U+1F7E2,U+1F916,U+1F9A0,U+1F9E0,U+1F9EA,U+1F9ED,U+1F9EF,U+1F9FE,U+1FAB4}
+@font-face{font-family:"Satoshi";font-weight:100 900;font-style:normal;font-display:swap;src:url("fonts/QyronEmoji.woff2") format("woff2");unicode-range:U+200D,U+1F30D,U+1F310,U+1F321,U+1F324,U+1F327,U+1F331,U+1F333,U+1F33D,U+1F33E,U+1F33F,U+1F343,U+1F345,U+1F37D,U+1F399,U+1F3A4,U+1F3A5,U+1F3AF,U+1F3C6,U+1F3E0,U+1F3EA,U+1F3ED,U+1F404,U+1F41B,U+1F441,U+1F464,U+1F465,U+1F4A1,U+1F4A6,U+1F4A7,U+1F4AC,U+1F4B0,U+1F4B7,U+1F4BB,U+1F4C1,U+1F4C8,U+1F4C9,U+1F4CA,U+1F4CD,U+1F4DE,U+1F4E1,U+1F4E7,U+1F4F1,U+1F4F6,U+1F4F7,U+1F507,U+1F50A,U+1F50B,U+1F50C,U+1F50D,U+1F511,U+1F512,U+1F513,U+1F514,U+1F525,U+1F527,U+1F534,U+1F535,U+1F552,U+1F5A5,U+1F5C2,U+1F680,U+1F69C,U+1F6A8,U+1F6D2,U+1F6DE,U+1F6E0,U+1F6E1,U+1F6F0,U+1F7E0,U+1F7E1,U+1F7E2,U+1F916,U+1F9A0,U+1F9E0,U+1F9EA,U+1F9ED,U+1F9EF,U+1F9FE,U+1FAB4}
+@font-face{font-family:"Rajdhani";font-weight:100 900;font-style:normal;font-display:swap;src:url("fonts/QyronEmoji.woff2") format("woff2");unicode-range:U+200D,U+1F30D,U+1F310,U+1F321,U+1F324,U+1F327,U+1F331,U+1F333,U+1F33D,U+1F33E,U+1F33F,U+1F343,U+1F345,U+1F37D,U+1F399,U+1F3A4,U+1F3A5,U+1F3AF,U+1F3C6,U+1F3E0,U+1F3EA,U+1F3ED,U+1F404,U+1F41B,U+1F441,U+1F464,U+1F465,U+1F4A1,U+1F4A6,U+1F4A7,U+1F4AC,U+1F4B0,U+1F4B7,U+1F4BB,U+1F4C1,U+1F4C8,U+1F4C9,U+1F4CA,U+1F4CD,U+1F4DE,U+1F4E1,U+1F4E7,U+1F4F1,U+1F4F6,U+1F4F7,U+1F507,U+1F50A,U+1F50B,U+1F50C,U+1F50D,U+1F511,U+1F512,U+1F513,U+1F514,U+1F525,U+1F527,U+1F534,U+1F535,U+1F552,U+1F5A5,U+1F5C2,U+1F680,U+1F69C,U+1F6A8,U+1F6D2,U+1F6DE,U+1F6E0,U+1F6E1,U+1F6F0,U+1F7E0,U+1F7E1,U+1F7E2,U+1F916,U+1F9A0,U+1F9E0,U+1F9EA,U+1F9ED,U+1F9EF,U+1F9FE,U+1FAB4}
+@font-face{font-family:"QYRON Emoji";font-weight:100 900;font-style:normal;font-display:swap;src:url("fonts/QyronEmoji.woff2") format("woff2");unicode-range:U+200D,U+1F30D,U+1F310,U+1F321,U+1F324,U+1F327,U+1F331,U+1F333,U+1F33D,U+1F33E,U+1F33F,U+1F343,U+1F345,U+1F37D,U+1F399,U+1F3A4,U+1F3A5,U+1F3AF,U+1F3C6,U+1F3E0,U+1F3EA,U+1F3ED,U+1F404,U+1F41B,U+1F441,U+1F464,U+1F465,U+1F4A1,U+1F4A6,U+1F4A7,U+1F4AC,U+1F4B0,U+1F4B7,U+1F4BB,U+1F4C1,U+1F4C8,U+1F4C9,U+1F4CA,U+1F4CD,U+1F4DE,U+1F4E1,U+1F4E7,U+1F4F1,U+1F4F6,U+1F4F7,U+1F507,U+1F50A,U+1F50B,U+1F50C,U+1F50D,U+1F511,U+1F512,U+1F513,U+1F514,U+1F525,U+1F527,U+1F534,U+1F535,U+1F552,U+1F5A5,U+1F5C2,U+1F680,U+1F69C,U+1F6A8,U+1F6D2,U+1F6DE,U+1F6E0,U+1F6E1,U+1F6F0,U+1F7E0,U+1F7E1,U+1F7E2,U+1F916,U+1F9A0,U+1F9E0,U+1F9EA,U+1F9ED,U+1F9EF,U+1F9FE,U+1FAB4}
+/* 1.0.1 brand helpers (opt-in classes) */
+.q-brand-logo{display:inline-block;height:1.15em;width:auto;vertical-align:-.22em;margin-right:.42em;flex:none}
+.q-hero{position:relative;overflow:hidden;margin:var(--q-space-4) 0;border:1px solid var(--q-line);border-radius:var(--q-r-lg);padding:clamp(20px,4vw,48px);min-height:clamp(170px,26vw,300px);display:flex;flex-direction:column;justify-content:center;gap:var(--q-space-3);background:linear-gradient(90deg,#212528 0%,#212528 40%,#21252800 72%),url("brand/hero-wave.webp") right center/auto 100% no-repeat,#212528}
+.q-hero-logo{width:min(380px,72%);height:auto;display:block}
+.q-hero-tag{margin:0;font:500 var(--q-fs-xl)/1.25 var(--q-font-ui);color:var(--q-ink);max-width:22ch}.q-hero-tag span{color:var(--q-lime)}
+@media (max-width:560px){.q-hero{background:linear-gradient(90deg,#212528 0%,#212528cc 55%,#21252866 100%),url("brand/hero-wave.webp") right center/auto 100% no-repeat,#212528}}

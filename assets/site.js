@@ -1,0 +1,231 @@
+/* QYRON Solutions public site (static).
+   Packages, segments and demo FAQs are baked in from QYRON Autonomous 1.0.1.
+   The live Pi APIs are not used.
+
+   TO SET before go-live (leave blank until real values are provided):
+     ENQUIRY_EMAIL  — business mailbox for the mailto fallback, e.g. "hello@example.com"
+     FORM_ENDPOINT  — optional form service URL (Formspree, Getform, Basin, etc.)
+                      When set, the form POSTs JSON: {name, business, segment, contact, message, consent, _gotcha}
+     PRIVACY_EMAIL  — shown in the UK GDPR notice (can be the same as ENQUIRY_EMAIL)
+*/
+const ENQUIRY_EMAIL = "qyron.solutionsai@gmail.com";
+const FORM_ENDPOINT = "";
+const PRIVACY_EMAIL = "qyron.solutionsai@gmail.com";
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const gbp = (p) => "£" + (p / 100).toLocaleString("en-GB", { maximumFractionDigits: 0 });
+
+const PACKAGES = [
+  { id: "starter", name: "QYRON Starter", monthly_p: 4900, setup_p: 19900,
+    summary: "Website AI receptionist, FAQs and lead capture",
+    features: ["1 AI receptionist on your website", "Up to 30 FAQs answered instantly", "Lead capture with consent", "Monthly enquiry summary"],
+    limits: { chats_per_month: 1500, ai_answers_per_month: 300, support_hours_per_month: 1, support_response: "2 working days" } },
+  { id: "business", name: "QYRON Business", monthly_p: 9900, setup_p: 39900,
+    summary: "Receptionist, booking integration and reporting",
+    features: ["Everything in Starter", "Booking requests or calendar link", "Weekly report: enquiries, missed calls, top questions", "2 agents (e.g. website + WhatsApp)"],
+    limits: { chats_per_month: 4000, ai_answers_per_month: 1000, support_hours_per_month: 2, support_response: "1 working day" } },
+  { id: "pro", name: "QYRON Pro", monthly_p: 19900, setup_p: 79900,
+    summary: "Multiple workflows, integrations and priority support",
+    features: ["Everything in Business", "Up to 5 agents and workflows", "Integrations (calendar, CRM, sheets)", "Priority support, same working day"],
+    limits: { chats_per_month: 10000, ai_answers_per_month: 3000, support_hours_per_month: 4, support_response: "same working day" } },
+];
+const OVERAGE = { per_1000_chats_p: 1000, support_hour_p: 4000 };
+const PILOT = "14-day free pilot, no card needed, cancel any time. Monthly plans, 30 days' notice.";
+const VAT_NOTE = "All prices exclude VAT at 20%.";
+
+const SEGMENTS = [
+  { id: "beauty", name: "Barbershops and beauty salons" },
+  { id: "food", name: "Takeaways, restaurants and caterers" },
+  { id: "trades", name: "Plumbers, electricians and cleaning companies" },
+  { id: "property", name: "Estate agents and property managers" },
+  { id: "other", name: "Other" },
+];
+
+const Q = (q, a, ...keywords) => ({ q, a, keywords });
+const AGENTS = [
+  { id: "receptionist", demo_business: "Fade & Shine Barbers (demo)",
+    greeting: "Hi! I'm the Fade & Shine assistant. I can answer questions or request a booking for you.",
+    book_words: ["book", "booking", "appointment", "slot", "reserve"],
+    intake: "full name, mobile number, service wanted, and preferred day and time",
+    faqs: [
+      Q("What are your opening hours?", "Tuesday to Saturday 9am–6pm, late night Thursday until 8pm, closed Sunday and Monday.",
+        "open", "opening", "hours", "close", "closing", "closed", "time", "today", "sunday", "monday", "thursday", "saturday", "late"),
+      Q("How much is a haircut?", "Skin fade £22, scissor cut £20, beard trim £10, kids (under 12) £15.",
+        "much", "price", "prices", "cost", "charge", "haircut", "fade", "trim", "beard", "kids", "child", "£"),
+      Q("Do you take walk-ins?", "Yes when a chair is free, but booking guarantees your slot.", "walk", "walkin", "walk-in", "without", "turn"),
+      Q("What is your cancellation policy?", "Please give at least 24 hours' notice so we can offer the slot to someone else.",
+        "cancel", "cancellation", "reschedule", "late", "miss"),
+      Q("Do you send reminders?", "Yes, a reminder is sent the day before your appointment.", "reminder", "remind", "text", "forget"),
+    ] },
+  { id: "menu-assistant", demo_business: "Spice Route Kitchen (demo)",
+    greeting: "Welcome to Spice Route Kitchen! Ask me about the menu, allergens, catering or table reservations.",
+    book_words: ["book", "booking", "reserve", "reservation", "table"],
+    intake: "full name, phone number, request type, date and time, and number of guests",
+    faqs: [
+      Q("What are your opening hours?", "Every day 5pm–11pm, Friday and Saturday until midnight.",
+        "open", "opening", "hours", "close", "closing", "time", "tonight", "today", "late", "midnight"),
+      Q("Do you deliver?", "We deliver within 3 miles only; delivery is free on orders over £25.", "deliver", "delivery", "miles", "free", "postcode", "distance"),
+      Q("Do you have vegetarian or vegan options?", "Yes, vegetarian and vegan dishes are marked on the menu.",
+        "vegetarian", "vegan", "veggie", "plant", "meat", "halal"),
+      Q("Can you tell me about allergens?", "Allergen information is available for every dish; please tell us your allergy and staff will confirm before you order.",
+        "allergen", "allergens", "allergy", "allergic", "nut", "nuts", "gluten", "dairy", "peanut"),
+      Q("Do you do catering?", "Yes, for events of 20 to 200 guests; we need at least 7 days' notice.",
+        "catering", "cater", "event", "party", "wedding", "guests"),
+    ] },
+  { id: "lead-qualifier", demo_business: "BrightSpark Plumbing & Electrical (demo)",
+    greeting: "Hi, you've reached BrightSpark. Tell me what you need doing and I'll get you a quote or a booking.",
+    book_words: ["book", "booking", "appointment", "visit", "come"],
+    intake: "full name, phone number, postcode, job type, urgency, and a description of the job",
+    faqs: [
+      Q("What areas do you cover?", "We cover the town and surrounding villages within 15 miles; the team will confirm your postcode.",
+        "area", "areas", "cover", "postcode", "miles", "come", "travel", "near"),
+      Q("Do you offer emergency call-outs?", "Yes, 24/7 for leaks, no heating and electrical faults. Send your name, phone and postcode and the team will confirm the call-out fee and arrival time.",
+        "emergency", "urgent", "call-out", "callout", "24/7", "tonight", "leak", "burst", "flood"),
+      Q("Are your engineers qualified?", "Yes, Gas Safe registered and NICEIC approved, and fully insured.",
+        "qualified", "gas", "safe", "niceic", "insured", "insurance", "certified", "registered"),
+      Q("Do you give free quotes?", "Yes, free no-obligation quotes for planned work.", "quote", "quotes", "estimate", "free", "price", "cost"),
+      Q("Do you guarantee your work?", "All workmanship carries a 12-month guarantee.", "guarantee", "warranty", "guaranteed"),
+    ] },
+  { id: "property-assistant", demo_business: "Keystone Lettings (demo)",
+    greeting: "Hello, I'm the Keystone Lettings assistant. I can help with viewings, property questions or maintenance reports.",
+    book_words: ["book", "booking", "arrange", "schedule"],
+    intake: "full name, phone number, enquiry type, property address or reference, and availability or urgency",
+    faqs: [
+      Q("How do I book a viewing?", "Tell me the property and your availability and we'll confirm a viewing slot.",
+        "viewing", "view", "see", "visit", "look"),
+      Q("What do I need to apply?", "Photo ID, proof of address, proof of income and references; a holding deposit of up to one week's rent applies.",
+        "apply", "application", "documents", "deposit", "references", "need", "referencing"),
+      Q("Are pets allowed?", "Some properties accept pets with landlord approval; ask about the specific property.",
+        "pet", "pets", "dog", "cat", "animal"),
+      Q("How do I report a repair?", "Describe the problem, its location and a photo if possible; emergencies (no heating, leaks, unsafe electrics) are prioritised.",
+        "repair", "repairs", "broken", "fix", "maintenance", "leak", "boiler", "heating", "mould", "report"),
+      Q("When is rent due?", "On the date in your tenancy agreement, usually monthly in advance.",
+        "rent", "due", "pay", "payment", "monthly"),
+    ] },
+];
+
+const STOP = new Set("a an the is are am do does did you your yours i me my we our us can could would will shall should please to of for on in at it its be have has what whats when where how who which there this that and or if with hi hello hey thanks thank ok okay any about tell know".split(" "));
+const WEAK = new Set(["need", "see", "look", "come", "free", "time", "late", "today", "tonight", "near", "much", "pay", "report", "visit", "text", "turn"]);
+function tokens(s) {
+  s = String(s).toLowerCase().replace(/’/g, "'");
+  const out = [];
+  const re = /£|[a-z0-9]+(?:[-/'][a-z0-9]+)*/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const w = m[0].replace(/'s$/, "");
+    if (!STOP.has(w)) out.push(w);
+  }
+  return out;
+}
+function stem(w) { return w.length > 4 ? w.replace(/(ings|ing|es|s|ed)$/, "") : w; }
+function matchFaq(agent, message) {
+  const toks = tokens(message);
+  if (!toks.length || toks.length > 18) return null;
+  const st = new Set(toks.flatMap((t) => [t, stem(t)]));
+  const scored = agent.faqs.map((f) => {
+    const hit = f.keywords.reduce((n, k) => n + ((st.has(k) || st.has(stem(k))) ? (WEAK.has(k) ? 0.5 : 1) : 0), 0);
+    return [hit, f];
+  }).sort((a, b) => b[0] - a[0]);
+  const best = scored[0] || [0, null];
+  const second = scored[1] ? scored[1][0] : 0;
+  const book = agent.book_words.some((w) => st.has(w));
+  const faqIsBooking = best[1] && [...agent.book_words, "view"].some((w) => best[1].q.toLowerCase().includes(w));
+  if (book && !faqIsBooking) return { kind: "intake", reply: "I can request that for you. Please send your " + agent.intake + ", and the team will confirm." };
+  if (best[0] >= 1.5 && second >= 1.5 && toks.length >= 5) return { kind: "faq", reply: best[1].a + " " + scored[1][1].a };
+  if (best[0] >= 1 && best[0] > second) return { kind: "faq", reply: best[1].a };
+  return null;
+}
+const SRC = { faq: "instant answer", intake: "booking request" };
+const FALLBACK = "Thanks for your message. Please leave your name and phone number and a member of the team will get back to you shortly.";
+
+let current = null;
+function add(cls, text, src) {
+  const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text;
+  if (src) { const s = document.createElement("span"); s.className = "src"; s.textContent = src; d.appendChild(s); }
+  $("#log").appendChild(d); $("#log").scrollTop = 1e9;
+}
+function pick(id) {
+  current = AGENTS.find((x) => x.id === id); if (!current) return;
+  $("#log").textContent = ""; add("bot", current.greeting);
+  $("#faqs").innerHTML = current.faqs.slice(0, 3).map((f) => `<button class="q-btn" type="button">${esc(f.q)}</button>`).join("");
+  $("#faqs").querySelectorAll("button").forEach((b) => { b.onclick = () => send(b.textContent); });
+}
+function send(t) {
+  t = t.trim(); if (!t || !current) return;
+  add("me", t); $("#chatIn").value = "";
+  const m = matchFaq(current, t);
+  if (m) add("bot", m.reply, SRC[m.kind] || "");
+  else add("bot", FALLBACK, "instant answer");
+}
+
+function renderPackages() {
+  $("#pk").innerHTML = PACKAGES.map((p) => `<div class="q-panel card ${p.id === "business" ? "pop" : ""}"><h4>${esc(p.name)}</h4>${p.id === "business" ? '<span class="q-chip">Most popular</span>' : ""}
+    <div class="price">${gbp(p.monthly_p)}/mo + VAT<small>${gbp(p.setup_p)} setup + VAT</small></div><div>${esc(p.summary)}</div>
+    <ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+    <div class="lim">Includes ${p.limits.chats_per_month.toLocaleString("en-GB")} chats and ${p.limits.ai_answers_per_month.toLocaleString("en-GB")} AI-written answers a month, ${p.limits.support_hours_per_month}h support (reply within ${esc(p.limits.support_response)}).</div>
+    <a class="q-btn ${p.id === "business" ? "q-btn-primary" : ""}" href="#contact" data-plan="${p.id}">Start a free pilot</a></div>`).join("");
+  $("#pkNote").textContent = `${PILOT} Extra chats ${gbp(OVERAGE.per_1000_chats_p)} per 1,000; extra support ${gbp(OVERAGE.support_hour_p)}/hour. ${VAT_NOTE}`;
+  document.querySelectorAll("[data-plan]").forEach((a) => { a.onclick = () => { $("#e_msg").value = `Interested in the ${a.dataset.plan} package.`; }; });
+}
+
+function enquiryBody() {
+  const seg = SEGMENTS.find((s) => s.id === $("#e_seg").value);
+  return [
+    "QYRON Solutions enquiry",
+    "",
+    "Name: " + $("#e_name").value.trim(),
+    "Business: " + ($("#e_bus").value.trim() || "(not given)"),
+    "Type: " + (seg ? seg.name : $("#e_seg").value),
+    "Phone or email: " + $("#e_con").value.trim(),
+    "Message: " + ($("#e_msg").value.trim() || "(none)"),
+  ].join("\n");
+}
+
+async function submitEnquiry() {
+  const st = $("#enqStatus");
+  if ($("#e_web").value) { st.textContent = "Thanks."; st.className = "status ok"; return; } /* honeypot */
+  if (!$("#e_consent").checked) { st.textContent = "Please tick the consent box so we can store your details."; st.className = "status bad"; return; }
+  const payload = {
+    name: $("#e_name").value.trim(),
+    business: $("#e_bus").value.trim(),
+    segment: $("#e_seg").value,
+    contact: $("#e_con").value.trim(),
+    message: $("#e_msg").value.trim(),
+    consent: true,
+    _gotcha: $("#e_web").value,
+  };
+  if (FORM_ENDPOINT) {
+    try {
+      const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
+      if (r.ok) { st.textContent = "Thanks! We will be in touch within one working day."; st.className = "status ok"; $("#contact").reset(); return; }
+      st.textContent = "Could not send just now. Please try email instead, or try again later."; st.className = "status bad";
+    } catch (e) {
+      st.textContent = "Could not reach the form service. Please try email instead, or try again later."; st.className = "status bad";
+    }
+  }
+  // mailto fallback (FORM_ENDPOINT is unused unless set later)
+  const href = "mailto:" + encodeURIComponent(ENQUIRY_EMAIL)
+    + "?subject=" + encodeURIComponent("QYRON enquiry from " + payload.name)
+    + "&body=" + encodeURIComponent(enquiryBody());
+  const a = document.createElement("a");
+  a.href = href;
+  a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  st.textContent = "Your email app should open with a pre-filled message to " + ENQUIRY_EMAIL + ". If it does not, write to that address and include the same details.";
+  st.className = "status ok";
+}
+
+function init() {
+  renderPackages();
+  $("#agentSel").innerHTML = AGENTS.map((a) => `<option value="${esc(a.id)}">${esc(a.demo_business)}</option>`).join("");
+  $("#agentSel").onchange = (e) => pick(e.target.value);
+  if (AGENTS[0]) pick(AGENTS[0].id);
+  $("#e_seg").innerHTML = '<option value="">Choose…</option>' + SEGMENTS.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+  if (PRIVACY_EMAIL) $("#privacyContact").innerHTML = `<a href="mailto:${esc(PRIVACY_EMAIL)}">${esc(PRIVACY_EMAIL)}</a>`;
+  $("#chatForm").onsubmit = (e) => { e.preventDefault(); send($("#chatIn").value); };
+  $("#contact").onsubmit = (e) => { e.preventDefault(); submitEnquiry(); };
+}
+init();
