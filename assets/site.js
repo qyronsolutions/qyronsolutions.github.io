@@ -32,7 +32,7 @@ const PACKAGES = [
 ];
 const OVERAGE = { per_1000_chats_p: 1000, support_hour_p: 4000 };
 const PILOT = "14-day free pilot, no card needed, cancel any time. Monthly plans, 30 days' notice.";
-const VAT_NOTE = "All prices exclude VAT at 20%.";
+const VAT_NOTE = "No VAT charged: QYRON Solutions is not VAT-registered.";
 
 const SEGMENTS = [
   { id: "beauty", name: "Barbershops and beauty salons" },
@@ -161,7 +161,7 @@ function send(t) {
 
 function renderPackages() {
   $("#pk").innerHTML = PACKAGES.map((p) => `<div class="q-panel card ${p.id === "business" ? "pop" : ""}"><h4>${esc(p.name)}</h4>${p.id === "business" ? '<span class="q-chip">Most popular</span>' : ""}
-    <div class="price">${gbp(p.monthly_p)}/mo + VAT<small>${gbp(p.setup_p)} setup + VAT</small></div><div>${esc(p.summary)}</div>
+    <div class="price">${gbp(p.monthly_p)}/mo<small>${gbp(p.setup_p)} setup</small></div><div>${esc(p.summary)}</div>
     <ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
     <div class="lim">Includes ${p.limits.chats_per_month.toLocaleString("en-GB")} chats and ${p.limits.ai_answers_per_month.toLocaleString("en-GB")} AI-written answers a month, ${p.limits.support_hours_per_month}h support (reply within ${esc(p.limits.support_response)}).</div>
     <a class="q-btn ${p.id === "business" ? "q-btn-primary" : ""}" href="#contact" data-plan="${p.id}">Start a free pilot</a></div>`).join("");

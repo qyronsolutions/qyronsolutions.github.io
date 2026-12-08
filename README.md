@@ -5,7 +5,7 @@ Self-contained static copy of the public business site from QYRON Autonomous 1.0
 ## What’s on the page
 
 - Green QYRON Solutions brand (charcoal `#1A1D1F`, emerald `#00B37E`, lime `#B6F35C`, cream `#F4F1EA`)
-- Three packages, prices unchanged, shown excluding VAT: Starter £49/mo + VAT and £199 setup + VAT; Business £99/mo + VAT and £399 setup + VAT; Pro £199/mo + VAT and £799 setup + VAT. Note: “All prices exclude VAT at 20%.”
+- Three packages, prices unchanged. No VAT charged until QYRON Solutions is VAT-registered: Starter £49/mo and £199 setup; Business £99/mo and £399 setup; Pro £199/mo and £799 setup. Note: “No VAT charged: QYRON Solutions is not VAT-registered.” (If VAT-registered later: restore “+ VAT” on prices and “All prices exclude VAT at 20%.” in assets/site.js.)
 - How it works, a browser-side demo of the four sample receptionists, and a consultation form
 - Contact: [qyron.solutionsai@gmail.com](mailto:qyron.solutionsai@gmail.com) · Birmingham, UK · [GitHub](https://github.com/qyronsolutions)
 
