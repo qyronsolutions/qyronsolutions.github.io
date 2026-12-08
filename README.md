@@ -18,3 +18,5 @@ To use a form service later, set `FORM_ENDPOINT` in `assets/site.js` to a Formsp
 ## Hosting
 
 Intended target: GitHub Pages at `https://qyronsolutions.github.io/` from the public repo `qyronsolutions/qyronsolutions.github.io`.
+
+- Second service line: a “Raspberry Pi & network setup” section (Wi-Fi/network setup, CCTV/cameras, small Pi servers, kiosks/signage, ongoing support). Price on request, enquiry by email or the existing form. No prices, certifications or testimonials are claimed.
