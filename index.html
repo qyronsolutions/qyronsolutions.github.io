@@ -62,6 +62,19 @@ footer a:hover,footer a:focus-visible{text-decoration:underline}
   header.top h1{letter-spacing:.08em;font-size:var(--q-fs-md)}
   header.top nav{width:100%;gap:var(--q-space-2) var(--q-space-3)}
 }
+/* Terra budget versions */
+.bud-sub{color:var(--q-ink-3);max-width:70ch;margin:0 0 var(--q-space-3)}
+.bud{display:grid;gap:var(--q-space-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.bud .card{gap:var(--q-space-2)}
+.bud .hw{margin:0;color:var(--q-ink-2);font-size:var(--q-fs-sm)}
+.bud .cost{margin:0;display:grid;gap:6px;font-size:var(--q-fs-sm);color:var(--q-ink-3)}
+.bud .cost b{display:block;font-family:var(--q-font-display);font-size:var(--q-fs-2xl);color:var(--q-gold);line-height:1.1}
+.bud .cost span small{display:block;font-size:var(--q-fs-xs);color:var(--q-muted)}
+.bud ul{margin-top:0}
+.bud-dl{margin-top:var(--q-space-4);display:flex;flex-wrap:wrap;gap:var(--q-space-3);align-items:center}
+.bud-dl a{text-decoration:none;display:inline-flex;align-items:center;max-width:100%}
+.bud .cta a{max-width:100%;white-space:normal;text-align:center}
+.bud-note{margin:var(--q-space-3) 0 0}
 </style>
 </head>
 <body class="q-page">
@@ -71,6 +84,7 @@ footer a:hover,footer a:focus-visible{text-decoration:underline}
   <nav aria-label="Page">
     <a href="#packages">Packages</a>
     <a href="#it">Pi &amp; network setup</a>
+    <a href="#terra-budget">Terra budget versions</a>
     <a href="#demo">Demo</a>
     <a href="#contact">Free consultation</a>
     <a href="https://qyron-platform.onrender.com/login">Log in</a>
@@ -114,6 +128,57 @@ footer a:hover,footer a:focus-visible{text-decoration:underline}
     <p class="lim">To be fair: the cloud still suits some heavy AI tasks, and we can mix both where that makes sense.</p>
     <div class="price">Price on request<small>Tell us what you need and we will send a quote. No VAT charged: QYRON Solutions is not VAT-registered.</small></div>
     <div class="cta"><a class="q-btn q-btn-primary" href="mailto:qyron.solutionsai@gmail.com?subject=Raspberry%20Pi%20%26%20network%20setup%20enquiry">Ask for a quote</a><a class="q-btn" href="#contact">Use the enquiry form</a></div>
+  </div>
+  <h3 class="sec" id="terra-budget">QYRON Terra budget versions</h3>
+  <p class="bud-sub">Four Pi-based versions of QYRON Terra (formerly FarmGuard AI), from the full Pi 5 + AI HAT+ 2 build down to a Pi Zero 2 W unit. Every tier does the same job: watch a spot, spot people and animals, read soil and air nodes, and alert your phone. The cheaper tiers trade away extras, and each card says what it gives up.</p>
+  <div class="bud">
+    <div class="q-panel card">
+      <h4>Terra Pro</h4>
+      <p class="hw">Pi 5 8GB + AI HAT+ 2 (Hailo-10H) + Camera Module 3</p>
+      <p class="cost"><span><b>from £492</b><small>on mains</small></span><span><b>from £720</b><small>with off-grid solar</small></span></p>
+      <ul>
+        <li>Full build, as in the QYRON Terra Blueprint</li>
+        <li>Detection on the Hailo-10H AI chip</li>
+        <li>Local AI chat and voice, no cloud</li>
+        <li>Live video, WhatsApp alerts, kiosk and daily briefing</li>
+      </ul>
+    </div>
+    <div class="q-panel card">
+      <h4>Terra Standard</h4>
+      <p class="hw">Pi 5 4GB + AI HAT+ (13 TOPS) + Camera Module 3</p>
+      <p class="cost"><span><b>from £305</b><small>on mains</small></span><span><b>from £513</b><small>with off-grid solar</small></span></p>
+      <ul>
+        <li>Same real-time detection job as Pro, at roughly 38% less</li>
+        <li>Live video, WhatsApp alerts and daily briefing</li>
+        <li>No local AI chat or voice</li>
+      </ul>
+    </div>
+    <div class="q-panel card">
+      <h4>Terra Economy</h4>
+      <p class="hw">Pi 5 2GB + Camera Module 3, no AI HAT</p>
+      <p class="cost"><span><b>from £184</b><small>on mains</small></span><span><b>from £334</b><small>with off-grid solar</small></span></p>
+      <ul>
+        <li>One camera watches the pens or gate, waking on motion</li>
+        <li>Detects people and animals on the CPU, roughly 5–10 fps (estimate)</li>
+        <li>WhatsApp / phone alerts and snapshots</li>
+        <li>No second camera, AI HAT, local AI chat or voice</li>
+      </ul>
+    </div>
+    <div class="q-panel card">
+      <h4>Terra Lite</h4>
+      <p class="hw">Pi Zero 2 W (512MB) + Camera Module 3</p>
+      <p class="cost"><span><b>from £125</b><small>on mains</small></span><span><b>from £211</b><small>with off-grid solar</small></span></p>
+      <ul>
+        <li>Guards one spot: motion wakes the camera and a small model checks for a person or animal</li>
+        <li>Photo alerts to your phone, with an SMS option</li>
+        <li>Snapshots and short clips only, no live video</li>
+      </ul>
+    </div>
+  </div>
+  <p class="lim bud-note"><b>Prices are an approximate hardware cost, incl. VAT paid to suppliers; installation and support priced on request.</b> They are estimates of supplier part prices as at December 2026, not a QYRON price. They include the Pi, camera, cooling, power supply, storage, enclosure and the ESP32 sensor-node kit. Optional 4G / LoRa add-ons (about £28–36 each) are not included. No VAT charged: QYRON Solutions is not VAT-registered.</p>
+  <div class="bud-dl">
+    <a class="q-btn q-btn-primary" href="assets/QYRON-Terra-Budget-Versions.pdf" download>Download the Terra Budget Versions guide (PDF, 17 pages)</a>
+    <a class="q-btn" href="mailto:qyron.solutionsai@gmail.com?subject=QYRON%20Terra%20budget%20version%20enquiry">Ask about a Terra version</a>
   </div>
   <h3 class="sec">How it works</h3>
   <div class="steps">
