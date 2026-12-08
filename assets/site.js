@@ -39,6 +39,7 @@ const SEGMENTS = [
   { id: "food", name: "Takeaways, restaurants and caterers" },
   { id: "trades", name: "Plumbers, electricians and cleaning companies" },
   { id: "property", name: "Estate agents and property managers" },
+  { id: "it", name: "IT help: Wi-Fi, CCTV or Raspberry Pi setup" },
   { id: "other", name: "Other" },
 ];
 
