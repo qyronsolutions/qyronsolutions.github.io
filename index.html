@@ -18,7 +18,7 @@
 header.top{display:flex;flex-wrap:wrap;gap:var(--q-space-3);align-items:center;justify-content:space-between;padding:var(--q-space-3) var(--q-space-4);border-bottom:1px solid var(--q-green-2)}
 header.top h1{margin:0;font-size:var(--q-fs-lg);letter-spacing:.14em;font-family:var(--q-font-display);display:flex;align-items:center}
 header.top nav{display:flex;flex-wrap:wrap;gap:var(--q-space-3)} header.top nav a{color:var(--q-green);text-decoration:none;min-height:var(--q-tap);display:inline-flex;align-items:center}
-.hero{padding:var(--q-space-6) 0 var(--q-space-4)}
+.hero{padding:var(--q-space-4) 0 var(--q-space-3)}
 .hero h2{font-family:var(--q-font-display);font-size:clamp(28px,6vw,52px);line-height:1.05;margin:0 0 var(--q-space-3);color:var(--q-ink)} .hero h2 span{color:var(--q-green)}
 .hero p{font-size:var(--q-fs-md);color:var(--q-ink-3);max-width:62ch;margin:0 0 var(--q-space-4)}
 .cta{display:flex;flex-wrap:wrap;gap:var(--q-space-2)} .cta a{text-decoration:none;display:inline-flex;align-items:center}
@@ -56,12 +56,25 @@ textarea.q-input{min-height:100px;resize:vertical}
 footer{margin:var(--q-space-6) 0 var(--q-space-4);color:var(--q-muted);font-size:var(--q-fs-xs);border-top:1px solid var(--q-line);padding-top:var(--q-space-3);line-height:1.7}
 footer a{color:var(--q-green);text-decoration:none}
 footer a:hover,footer a:focus-visible{text-decoration:underline}
-.to-set{color:var(--q-dim)}
 @media (max-width:560px){
   header.top{padding:var(--q-space-3)}
   header.top h1{letter-spacing:.08em;font-size:var(--q-fs-md)}
   header.top nav{width:100%;gap:var(--q-space-2) var(--q-space-3)}
 }
+/* Header "Sign up" button: readable text on the green button (the nav link colour was overriding it) */
+header.top nav a.q-btn-primary{color:var(--q-green-ink);font-weight:600;padding:0 var(--q-space-3)}
+/* Compact logo banner so the packages appear higher up. Logo files are unchanged; only their display size is set. */
+.q-hero{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--q-space-5);min-height:0;margin:var(--q-space-3) 0;padding:var(--q-space-3) var(--q-space-5)}
+.q-hero-logo{width:min(220px,38%)}
+.q-hero-tag{max-width:none;font-size:var(--q-fs-lg)}
+@media (max-width:560px){
+  .q-hero{flex-direction:column;align-items:flex-start;gap:var(--q-space-2);padding:var(--q-space-3)}
+  .q-hero-logo{width:min(200px,70%)}
+  .q-hero-tag{font-size:var(--q-fs-md)}
+}
+/* Message-us buttons */
+.msgus{margin-top:var(--q-space-3)}
+.msgus a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 /* Terra budget versions */
 .bud-sub{color:var(--q-ink-3);max-width:70ch;margin:0 0 var(--q-space-3)}
 .bud{display:grid;gap:var(--q-space-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
@@ -98,7 +111,7 @@ footer a:hover,footer a:focus-visible{text-decoration:underline}
 <main id="main" class="wrap">
   <section class="hero">
     <h2>Never miss another <span>enquiry</span>.</h2>
-    <p>QYRON Solutions sets up a private AI receptionist for your business. It answers prices, opening times and common questions 24/7, takes booking requests and passes every lead to you, while you get on with the work.</p>
+    <p>QYRON Solutions sets up a private AI receptionist for your business. It answers prices, opening times and common questions 24/7, takes booking requests and passes every lead to you, while you get on with the work. We also set up Raspberry Pi and network systems and QYRON Terra monitoring units for businesses and farms.</p>
     <div class="cta"><a class="q-btn q-btn-primary" href="#demo">Try the demo</a><a class="q-btn" href="#contact">Book a free consultation</a><a class="q-btn" href="https://qyron-platform.onrender.com/signup">Build your own agent</a></div>
     <div class="chips"><span class="q-chip">Fewer missed enquiries</span><span class="q-chip">Faster replies</span><span class="q-chip">Booking requests</span><span class="q-chip">Runs on UK hardware</span><span class="q-chip">14-day free pilot</span></div>
   </section>
@@ -206,7 +219,7 @@ footer a:hover,footer a:focus-visible{text-decoration:underline}
       <div class="hp" aria-hidden="true"><label for="e_web">Website</label><input id="e_web" tabindex="-1" autocomplete="off"></div>
       <label class="consent"><input type="checkbox" id="e_consent" required> <span id="consentText">I agree that QYRON Solutions may store the details in this form and contact me about my enquiry. I can ask for my data to be deleted at any time.</span></label>
       <details class="gdpr"><summary>How we use your data (UK GDPR)</summary>
-        <dl>
+        <dl id="privacy">
           <dt>Controller</dt><dd>QYRON Solutions (sole trader, Birmingham, UK)</dd>
           <dt>Contact</dt><dd id="privacyContact"><a href="mailto:qyron.solutionsai@gmail.com">qyron.solutionsai@gmail.com</a></dd>
           <dt>What</dt><dd>Name, business name, business type, phone or email, and your message.</dd>
@@ -217,6 +230,8 @@ footer a:hover,footer a:focus-visible{text-decoration:underline}
         </dl>
       </details>
       <div class="row" style="margin-top:var(--q-space-3)"><button class="q-btn q-btn-primary" type="submit">Send enquiry</button></div>
+      <div class="cta msgus" id="msgus" hidden><a class="q-btn" id="smsBtn" href="sms:" hidden>Text us (SMS/iMessage)</a><a class="q-btn" id="waBtn" href="https://wa.me/" target="_blank" rel="noopener" hidden>Message us on WhatsApp</a></div>
+      <p class="lim" id="msgNote" hidden>Opens your messaging app with the text ready to send. The text goes as an ordinary text message (SMS), or by iMessage or RCS on phones that support them. WhatsApp needs the WhatsApp app.</p>
       <div class="status" id="enqStatus" role="status"></div>
     </form>
   </div>
@@ -225,9 +240,7 @@ footer a:hover,footer a:focus-visible{text-decoration:underline}
     <p>
       <a href="mailto:qyron.solutionsai@gmail.com">qyron.solutionsai@gmail.com</a>
       · <a href="https://github.com/qyronsolutions">GitHub</a>
-      <!-- TO SET: phone number -->
       <!-- TO SET: live social profile URLs (X, Instagram, Facebook, LinkedIn, YouTube). Recommended handle in the brand kit is @qyronsolutions; not linked here until confirmed. -->
-      <span class="to-set"> · Phone and social links to be added</span>
     </p>
   </footer>
 </main>

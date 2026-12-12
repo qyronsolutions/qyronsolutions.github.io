@@ -1,6 +1,7 @@
-/* QYRON Solutions public site (static).
-   Packages, segments and demo FAQs are baked in from QYRON Autonomous 1.0.1.
-   The live Pi APIs are not used.
+/* QYRON Solutions public site.
+   Packages, segments and demo FAQs are baked in from QYRON Autonomous 1.0.1, so the page works with no server and no internet.
+   On GitHub Pages (and anywhere else without the QYRON business API) enquiries open a pre-filled email.
+   When the page is served from the QYRON Pi (same origin as /api/v1/business) enquiries are stored on the Pi instead.
 
    TO SET before go-live (leave blank until real values are provided):
      ENQUIRY_EMAIL  — business mailbox for the mailto fallback, e.g. "hello@example.com"
@@ -11,6 +12,9 @@
 const ENQUIRY_EMAIL = "qyron.solutionsai@gmail.com";
 const FORM_ENDPOINT = "";
 const PRIVACY_EMAIL = "qyron.solutionsai@gmail.com";
+/* Business phone number, the same one the QYRON Pi business profile publishes. Used for the text and WhatsApp buttons. */
+const CONTACT_PHONE = "+447895126922";
+const BUSINESS_API = "/api/v1/business";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -183,6 +187,70 @@ function enquiryBody() {
   ].join("\n");
 }
 
+/* ---- Pi mode: only when this page is served by the QYRON Pi (same-origin business API) ---- */
+let PI = null;
+const ON_STATIC_HOST = /\.github\.io$/i.test(location.hostname) || !/^https?:$/.test(location.protocol);
+async function piGet(path) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 4000);
+  try {
+    const r = await fetch(BUSINESS_API + path, { headers: { Accept: "application/json" }, cache: "no-store", signal: ctl.signal });
+    if (!r.ok || !/json/i.test(r.headers.get("content-type") || "")) return null;
+    return await r.json();
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+async function detectPi() {
+  if (ON_STATIC_HOST) return; /* GitHub Pages and file: never probe, so there is no failed request in the console */
+  const prof = await piGet("/profile");
+  if (!prof || prof.name !== "QYRON Solutions" || !prof.privacy_notice) return; /* not the QYRON business API */
+  const seg = await piGet("/segments");
+  const ids = new Set(((seg && seg.segments) || []).map((x) => x.id));
+  if (!ids.size) return;
+  PI = { profile: prof, segIds: ids, segs: (seg && seg.segments) || [] };
+  /* any segment the Pi knows that the page does not list yet */
+  PI.segs.forEach((x) => { if (!SEGMENTS.some((y) => y.id === x.id)) SEGMENTS.push({ id: x.id, name: x.name }); });
+  $("#e_seg").innerHTML = '<option value="">Choose…</option>' + SEGMENTS.map((x) => '<option value="' + esc(x.id) + '">' + esc(x.name) + "</option>").join("");
+  const pn = prof.privacy_notice;
+  if (pn && $("#privacy")) $("#privacy").innerHTML = ["controller", "contact", "what", "why", "where", "retention", "rights"].filter((k) => pn[k])
+    .map((k) => "<dt>" + esc(k[0].toUpperCase() + k.slice(1)) + "</dt><dd>" + esc(pn[k]) + "</dd>").join("");
+  if (prof.consent_text) $("#consentText").textContent = prof.consent_text;
+  setupMessageButtons(prof.contact_phone || CONTACT_PHONE);
+}
+function setupMessageButtons(phoneRaw) {
+  const phone = String(phoneRaw || "").replace(/[^\d+]/g, "");
+  const box = $("#msgus"), sms = $("#smsBtn"), wa = $("#waBtn"), note = $("#msgNote");
+  if (!phone || !box) return;
+  const ready = "Hi QYRON Solutions, I would like to ask about ";
+  sms.href = "sms:" + phone + "?&body=" + encodeURIComponent(ready);
+  wa.href = "https://wa.me/" + phone.replace(/\D/g, "") + "?text=" + encodeURIComponent(ready);
+  sms.hidden = false; wa.hidden = false; box.hidden = false; note.hidden = false;
+}
+/* The Pi only accepts the segments it lists. "IT help" and "Other" are not in its list yet, so keep the real choice in the message. */
+function piPayload(payload) {
+  const seg = SEGMENTS.find((x) => x.id === payload.segment);
+  let segment = payload.segment, message = payload.message;
+  if (!PI.segIds.has(segment)) {
+    segment = PI.segIds.has("trades") ? "trades" : Array.from(PI.segIds)[0];
+    const prefix = "[Business type chosen: " + (seg ? seg.name : payload.segment) + "]\n";
+    message = (prefix + message).slice(0, 2000);
+  }
+  return { name: payload.name, business: payload.business, segment: segment, contact: payload.contact, message: message, website: $("#e_web").value, consent: true };
+}
+async function submitToPi(payload) {
+  const st = $("#enqStatus");
+  let status = 0, body = {};
+  try {
+    const r = await fetch(BUSINESS_API + "/enquiry", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(piPayload(payload)) });
+    status = r.status; body = await r.json().catch(() => ({}));
+  } catch (e) { status = 0; }
+  if (status === 201) { st.textContent = "Thanks! We will be in touch within one working day."; st.className = "status ok"; $("#contact").reset(); return true; }
+  if (status === 0 || status >= 500) return false; /* Pi unreachable: use the email fallback */
+  st.textContent = status === 429 ? "Too many enquiries from this connection: please try again later."
+    : (body.fields ? Object.keys(body.fields).map((k) => k + ": " + body.fields[k]).join("; ") : body.error || "Could not send");
+  st.className = "status bad";
+  return true;
+}
+
 async function submitEnquiry() {
   const st = $("#enqStatus");
   if ($("#e_web").value) { st.textContent = "Thanks."; st.className = "status ok"; return; } /* honeypot */
@@ -196,6 +264,7 @@ async function submitEnquiry() {
     consent: true,
     _gotcha: $("#e_web").value,
   };
+  if (PI && (await submitToPi(payload))) return;
   if (FORM_ENDPOINT) {
     try {
       const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
@@ -227,6 +296,8 @@ function init() {
   $("#e_seg").innerHTML = '<option value="">Choose…</option>' + SEGMENTS.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
   if (PRIVACY_EMAIL) $("#privacyContact").innerHTML = `<a href="mailto:${esc(PRIVACY_EMAIL)}">${esc(PRIVACY_EMAIL)}</a>`;
   $("#chatForm").onsubmit = (e) => { e.preventDefault(); send($("#chatIn").value); };
-  $("#contact").onsubmit = (e) => { e.preventDefault(); submitEnquiry(); };
+  $("#contact").onsubmit = (e) => { e.preventDefault(); piReady.then(submitEnquiry); };
+  setupMessageButtons(CONTACT_PHONE);
 }
 init();
+const piReady = detectPi().catch(() => {});

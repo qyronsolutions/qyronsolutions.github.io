@@ -1,6 +1,6 @@
 # QYRON Solutions — public website (static)
 
-Self-contained static copy of the public business site from QYRON Autonomous 1.0.1. Built for GitHub Pages. It does not call the Pi.
+Self-contained static copy of the public business site from QYRON Autonomous 1.0.1. Built for GitHub Pages. On GitHub Pages it never calls the Pi. When the same files are served from the QYRON Pi (same origin as /api/v1/business), the enquiry form stores enquiries on the Pi instead.
 
 ## What’s on the page
 
@@ -11,7 +11,11 @@ Self-contained static copy of the public business site from QYRON Autonomous 1.0
 
 ## Enquiry form
 
-`ENQUIRY_EMAIL` and `PRIVACY_EMAIL` are set to `qyron.solutionsai@gmail.com`. `FORM_ENDPOINT` is empty, so the form opens a pre-filled mailto draft to that address (subject and body included).
+`ENQUIRY_EMAIL` and `PRIVACY_EMAIL` are set to `qyron.solutionsai@gmail.com`. `FORM_ENDPOINT` is empty, so on GitHub Pages the form opens a pre-filled mailto draft to that address (subject and body included).
+
+On the Pi, `assets/site.js` checks for the same-origin business API (`/api/v1/business/profile`, never on *.github.io) and, if it is there, posts the enquiry to `/api/v1/business/enquiry`. The Pi only knows four business types, so for "IT help" and "Other" the chosen type is written at the start of the message.
+
+The "Text us (SMS/iMessage)" and WhatsApp buttons use `CONTACT_PHONE` in `assets/site.js`.
 
 To use a form service later, set `FORM_ENDPOINT` in `assets/site.js` to a Formspree / Getform / Basin URL.
 
