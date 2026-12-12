@@ -72,6 +72,10 @@ header.top nav a.q-btn-primary{color:var(--q-green-ink);font-weight:600;padding:
   .q-hero-logo{width:min(200px,70%)}
   .q-hero-tag{font-size:var(--q-fs-md)}
 }
+/* Pilot section */
+.pilot-note{margin:var(--q-space-3) 0 0;max-width:80ch}
+.pilot-cta{margin-top:var(--q-space-3)}
+.pilot .card{gap:var(--q-space-2)}
 /* Message-us buttons */
 .msgus{margin-top:var(--q-space-3)}
 .msgus a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -98,6 +102,7 @@ header.top nav a.q-btn-primary{color:var(--q-green-ink);font-weight:600;padding:
     <a href="#packages">Packages</a>
     <a href="#it">Pi &amp; network setup</a>
     <a href="#terra-budget">Terra budget versions</a>
+    <a href="#results">Pilot</a>
     <a href="#demo">Demo</a>
     <a href="#contact">Free consultation</a>
     <a href="https://qyron-platform.onrender.com/login">Log in</a>
@@ -200,6 +205,37 @@ header.top nav a.q-btn-primary{color:var(--q-green-ink);font-weight:600;padding:
     <div class="q-panel step"><b>3</b>14-day free pilot on your website or link-in-bio.</div>
     <div class="q-panel step"><b>4</b>Weekly report: enquiries, top questions, leads captured.</div>
   </div>
+  <h3 class="sec" id="results">Pilot: a barber shop that never misses a call</h3>
+  <div class="cards pilot">
+    <div class="q-panel card">
+      <h4>The problem</h4>
+      <ul>
+        <li>One chair, one pair of hands. The phone rings during a cut.</li>
+        <li>The barber cannot stop, so the call goes to voicemail, and most people do not leave a message.</li>
+        <li>The same questions come all day: prices, opening hours, parking, walk-ins.</li>
+      </ul>
+    </div>
+    <div class="q-panel card">
+      <h4>What we set up</h4>
+      <ul>
+        <li>A voice receptionist and a web chat, running on a Raspberry Pi 5 in the shop.</li>
+        <li>The shop's own answers: prices, hours, services, parking. Nothing is invented.</li>
+        <li>An enquiry form that saves the name, number and message on the shop's own device.</li>
+        <li>No customer data sent to a cloud AI service.</li>
+      </ul>
+    </div>
+    <div class="q-panel card">
+      <h4>What it does now</h4>
+      <ul>
+        <li>Answers the common questions at any hour, in plain words.</li>
+        <li>Refuses to promise a booking slot or a price the shop has not approved.</li>
+        <li>Hands the conversation to the barber when the question is unusual.</li>
+        <li>Keeps a record the shop can open, and deletes it after the agreed period.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="lim pilot-note"><b>Demonstration build.</b> This is our own demonstration shop, not a paying customer. The page shows what the system does, not a sales result. We publish a shop's numbers only when the shop agrees to them in writing.</p>
+  <div class="cta pilot-cta"><a class="q-btn q-btn-primary" href="#contact">Ask for the same setup</a><a class="q-btn" href="#demo">Try the demo first</a></div>
   <h3 class="sec" id="demo">Demo</h3>
   <div class="two">
     <div class="q-panel chat">
