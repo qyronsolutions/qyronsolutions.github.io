@@ -52,6 +52,7 @@ textarea.q-input{min-height:100px;resize:vertical}
 .gdpr dt{color:var(--q-ink-2);font-weight:600;margin-top:var(--q-space-2)} .gdpr dd{margin:0}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .status{min-height:1.4em;font-size:var(--q-fs-sm);margin-top:var(--q-space-2)} .ok{color:var(--q-green)} .bad{color:var(--q-red)}
+.form button:disabled{opacity:.65;cursor:progress}
 .faq button{font-size:var(--q-fs-xs);min-height:var(--q-tap);margin:2px 4px 2px 0}
 footer{margin:var(--q-space-6) 0 var(--q-space-4);color:var(--q-muted);font-size:var(--q-fs-xs);border-top:1px solid var(--q-line);padding-top:var(--q-space-3);line-height:1.7}
 footer a{color:var(--q-green);text-decoration:none}
@@ -250,9 +251,11 @@ header.top nav a.q-btn-primary{color:var(--q-green-ink);font-weight:600;padding:
       <label for="e_name">Your name *</label><input class="q-input" id="e_name" required maxlength="120" autocomplete="name">
       <label for="e_bus">Business name</label><input class="q-input" id="e_bus" maxlength="160" autocomplete="organization">
       <label for="e_seg">Business type *</label><select class="q-input" id="e_seg" required></select>
-      <label for="e_con">Phone or email *</label><input class="q-input" id="e_con" required maxlength="160" autocomplete="email">
+      <label for="e_email">Email</label><input class="q-input" id="e_email" name="email" type="email" maxlength="160" autocomplete="email" inputmode="email">
+      <label for="e_phone">Phone</label><input class="q-input" id="e_phone" name="phone" type="tel" maxlength="40" autocomplete="tel" inputmode="tel">
+      <p class="lim">Email or phone is required, so we can reply.</p>
       <label for="e_msg">What takes up your time?</label><textarea class="q-input" id="e_msg" maxlength="2000"></textarea>
-      <div class="hp" aria-hidden="true"><label for="e_web">Website</label><input id="e_web" tabindex="-1" autocomplete="off"></div>
+      <div class="hp" aria-hidden="true"><label for="e_web">Website</label><input id="e_web" name="website" tabindex="-1" autocomplete="off"></div>
       <label class="consent"><input type="checkbox" id="e_consent" required> <span id="consentText">I agree that QYRON Solutions may store the details in this form and contact me about my enquiry. I can ask for my data to be deleted at any time.</span></label>
       <details class="gdpr"><summary>How we use your data (UK GDPR)</summary>
         <dl id="privacy">
@@ -265,7 +268,7 @@ header.top nav a.q-btn-primary{color:var(--q-green-ink);font-weight:600;padding:
           <dt>Rights</dt><dd>You can ask to access, correct or delete your data, or withdraw consent, at any time. You can also complain to the ICO (ico.org.uk).</dd>
         </dl>
       </details>
-      <div class="row" style="margin-top:var(--q-space-3)"><button class="q-btn q-btn-primary" type="submit">Send enquiry</button></div>
+      <div class="row" style="margin-top:var(--q-space-3)"><button class="q-btn q-btn-primary" id="e_send" type="submit">Send enquiry</button></div>
       <div class="cta msgus" id="msgus" hidden><a class="q-btn" id="smsBtn" href="sms:" hidden>Text us (SMS/iMessage)</a><a class="q-btn" id="waBtn" href="https://wa.me/" target="_blank" rel="noopener" hidden>Message us on WhatsApp</a></div>
       <p class="lim" id="msgNote" hidden>Opens your messaging app with the text ready to send. The text goes as an ordinary text message (SMS), or by iMessage or RCS on phones that support them. WhatsApp needs the WhatsApp app.</p>
       <div class="status" id="enqStatus" role="status"></div>

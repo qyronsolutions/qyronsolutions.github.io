@@ -12,13 +12,15 @@ Self-contained static copy of the public business site from QYRON Autonomous 1.0
 
 ## Enquiry form
 
-`ENQUIRY_EMAIL` and `PRIVACY_EMAIL` are set to `qyron.solutionsai@gmail.com`. `FORM_ENDPOINT` is empty, so on GitHub Pages the form opens a pre-filled mailto draft to that address (subject and body included).
+`ENQUIRY_EMAIL` and `PRIVACY_EMAIL` are set to `qyron.solutionsai@gmail.com`.
 
-On the Pi, `assets/site.js` checks for the same-origin business API (`/api/v1/business/profile`, never on *.github.io) and, if it is there, posts the enquiry to `/api/v1/business/enquiry`. The Pi only knows four business types, so for "IT help" and "Other" the chosen type is written at the start of the message.
+On GitHub Pages the form POSTs JSON to `https://qyron-platform.onrender.com/api/enquiries` with `name`, `email`, `phone`, `business` and `message` (the chosen business type is included at the start of `message`). The free server can take about 30 seconds to wake, so the button stays on “Sending…” and the status line asks the visitor to keep the page open. The wait is capped at 60 seconds. A successful response shows a thank-you and clears the form. If the request fails or times out, the status shows an error and the existing pre-filled email draft opens to `qyron.solutionsai@gmail.com`.
+
+Name and business type are required. Email or phone is required: a normal email address, or a phone number of 10 to 15 digits. A hidden website field (`name="website"`) is the spam honeypot; a filled honeypot shows the thank-you and does not send. The consent sentence and the UK GDPR notice are unchanged.
+
+On the Pi, `assets/site.js` checks for the same-origin business API (`/api/v1/business/profile`, never on *.github.io) and, if it is there, posts the enquiry to `/api/v1/business/enquiry`. The Pi only knows four business types, so for "IT help" and "Other" the chosen type is written at the start of the message. If that post cannot reach the Pi, the form tries the platform endpoint, then the email draft.
 
 The "Text us (SMS/iMessage)" and WhatsApp buttons use `CONTACT_PHONE` in `assets/site.js`.
-
-To use a form service later, set `FORM_ENDPOINT` in `assets/site.js` to a Formspree / Getform / Basin URL.
 
 ## Hosting
 
