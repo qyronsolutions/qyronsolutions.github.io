@@ -243,7 +243,7 @@ async function submitToPi(payload) {
     const r = await fetch(BUSINESS_API + "/enquiry", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(piPayload(payload)) });
     status = r.status; body = await r.json().catch(() => ({}));
   } catch (e) { status = 0; }
-  if (status === 201) { st.textContent = "Thanks! We will be in touch within one working day."; st.className = "status ok"; $("#contact").reset(); return true; }
+  if (status === 201) { st.textContent = "Thanks! We will get back to you as soon as we can."; st.className = "status ok"; $("#contact").reset(); return true; }
   if (status === 0 || status >= 500) return false; /* Pi unreachable: use the email fallback */
   st.textContent = status === 429 ? "Too many enquiries from this connection: please try again later."
     : (body.fields ? Object.keys(body.fields).map((k) => k + ": " + body.fields[k]).join("; ") : body.error || "Could not send");
@@ -268,7 +268,7 @@ async function submitEnquiry() {
   if (FORM_ENDPOINT) {
     try {
       const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
-      if (r.ok) { st.textContent = "Thanks! We will be in touch within one working day."; st.className = "status ok"; $("#contact").reset(); return; }
+      if (r.ok) { st.textContent = "Thanks! We will get back to you as soon as we can."; st.className = "status ok"; $("#contact").reset(); return; }
       st.textContent = "Could not send just now. Please try email instead, or try again later."; st.className = "status bad";
     } catch (e) {
       st.textContent = "Could not reach the form service. Please try email instead, or try again later."; st.className = "status bad";
