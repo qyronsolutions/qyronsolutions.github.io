@@ -1,17 +1,18 @@
 /* QYRON Solutions public site.
    Packages, segments and demo FAQs are baked in from QYRON Autonomous 1.0.1, so the page works with no server and no internet.
-   On GitHub Pages (and anywhere else without the QYRON business API) enquiries open a pre-filled email.
-   When the page is served from the QYRON Pi (same origin as /api/v1/business) enquiries are stored on the Pi instead.
+   On GitHub Pages the enquiry form POSTs to FORM_ENDPOINT. If that request fails, it opens a pre-filled email.
+   When the page is served from the QYRON Pi (same origin as /api/v1/business) enquiries are stored on the Pi first.
 
-   TO SET before go-live (leave blank until real values are provided):
-     ENQUIRY_EMAIL  — business mailbox for the mailto fallback, e.g. "hello@example.com"
-     FORM_ENDPOINT  — optional form service URL (Formspree, Getform, Basin, etc.)
-                      When set, the form POSTs JSON: {name, business, segment, contact, message, consent, _gotcha}
-     PRIVACY_EMAIL  — shown in the UK GDPR notice (can be the same as ENQUIRY_EMAIL)
+   ENQUIRY_EMAIL  — business mailbox for the mailto fallback
+   FORM_ENDPOINT  — platform enquiry URL. POSTs JSON {name, email, phone, business, message}.
+                    A failed or timed-out request opens the pre-filled email instead.
+   PRIVACY_EMAIL  — shown in the UK GDPR notice (can be the same as ENQUIRY_EMAIL)
 */
 const ENQUIRY_EMAIL = "qyron.solutionsai@gmail.com";
-const FORM_ENDPOINT = "";
+const FORM_ENDPOINT = "https://qyron-platform.onrender.com/api/enquiries";
 const PRIVACY_EMAIL = "qyron.solutionsai@gmail.com";
+/* Free Render services can take about 30 seconds to wake. Wait past that, then use email. */
+const FORM_TIMEOUT_MS = 60000;
 /* Business phone number, the same one the QYRON Pi business profile publishes. Used for the text and WhatsApp buttons. */
 const CONTACT_PHONE = "+447895126922";
 const BUSINESS_API = "/api/v1/business";
@@ -174,16 +175,18 @@ function renderPackages() {
   document.querySelectorAll("[data-plan]").forEach((a) => { a.onclick = () => { $("#e_msg").value = `Interested in the ${a.dataset.plan} package.`; }; });
 }
 
-function enquiryBody() {
-  const seg = SEGMENTS.find((s) => s.id === $("#e_seg").value);
+function enquiryBody(f) {
+  const fields = f || readEnquiry();
+  const seg = SEGMENTS.find((s) => s.id === fields.segment);
   return [
     "QYRON Solutions enquiry",
     "",
-    "Name: " + $("#e_name").value.trim(),
-    "Business: " + ($("#e_bus").value.trim() || "(not given)"),
-    "Type: " + (seg ? seg.name : $("#e_seg").value),
-    "Phone or email: " + $("#e_con").value.trim(),
-    "Message: " + ($("#e_msg").value.trim() || "(none)"),
+    "Name: " + fields.name,
+    "Business: " + (fields.business || "(not given)"),
+    "Type: " + (seg ? seg.name : fields.segment),
+    "Email: " + (fields.email || "(not given)"),
+    "Phone: " + (fields.phone || "(not given)"),
+    "Message: " + (fields.message || "(none)"),
   ].join("\n");
 }
 
@@ -244,48 +247,148 @@ async function submitToPi(payload) {
     status = r.status; body = await r.json().catch(() => ({}));
   } catch (e) { status = 0; }
   if (status === 201) { st.textContent = "Thanks! We will get back to you as soon as we can."; st.className = "status ok"; $("#contact").reset(); return true; }
-  if (status === 0 || status >= 500) return false; /* Pi unreachable: use the email fallback */
+  if (status === 0 || status >= 500) return false; /* Pi unreachable: caller tries the platform, then email */
   st.textContent = status === 429 ? "Too many enquiries from this connection: please try again later."
     : (body.fields ? Object.keys(body.fields).map((k) => k + ": " + body.fields[k]).join("; ") : body.error || "Could not send");
   st.className = "status bad";
   return true;
 }
 
-async function submitEnquiry() {
-  const st = $("#enqStatus");
-  if ($("#e_web").value) { st.textContent = "Thanks."; st.className = "status ok"; return; } /* honeypot */
-  if (!$("#e_consent").checked) { st.textContent = "Please tick the consent box so we can store your details."; st.className = "status bad"; return; }
-  const payload = {
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function emailOk(s) {
+  const v = String(s || "").trim();
+  return v.length <= 160 && EMAIL_RE.test(v);
+}
+function phoneOk(s) {
+  const v = String(s || "").trim();
+  if (v.length > 40 || !/^[+()\d][\d\s().-]{6,}$/.test(v)) return false;
+  const n = v.replace(/\D/g, "").length;
+  return n >= 10 && n <= 15;
+}
+function readEnquiry() {
+  return {
     name: $("#e_name").value.trim(),
     business: $("#e_bus").value.trim(),
     segment: $("#e_seg").value,
-    contact: $("#e_con").value.trim(),
+    email: $("#e_email").value.trim(),
+    phone: $("#e_phone").value.trim(),
     message: $("#e_msg").value.trim(),
-    consent: true,
-    _gotcha: $("#e_web").value,
   };
-  if (PI && (await submitToPi(payload))) return;
-  if (FORM_ENDPOINT) {
-    try {
-      const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
-      if (r.ok) { st.textContent = "Thanks! We will get back to you as soon as we can."; st.className = "status ok"; $("#contact").reset(); return; }
-      st.textContent = "Could not send just now. Please try email instead, or try again later."; st.className = "status bad";
-    } catch (e) {
-      st.textContent = "Could not reach the form service. Please try email instead, or try again later."; st.className = "status bad";
-    }
-  }
-  // mailto fallback (FORM_ENDPOINT is unused unless set later)
+}
+function enquiryError(f) {
+  if (!f.name) return "Please enter your name.";
+  if (f.name.length > 120) return "Please shorten your name.";
+  if (!f.segment) return "Please choose a business type.";
+  if (!f.email && !f.phone) return "Please enter an email address or a phone number.";
+  if (f.email && !emailOk(f.email)) return "Please enter a valid email address.";
+  if (f.phone && !phoneOk(f.phone)) return "Please enter a phone number with 10 to 15 digits.";
+  if (f.business.length > 160) return "Please shorten the business name.";
+  if (f.message.length > 2000) return "Please shorten your message.";
+  if (!$("#e_consent").checked) return "Please tick the consent box so we can store your details.";
+  return "";
+}
+/* Business type stays in the message: the platform stores name, email, phone, business and message. */
+function platformBody(f) {
+  const seg = SEGMENTS.find((s) => s.id === f.segment);
+  const parts = [];
+  if (seg) parts.push("Business type: " + seg.name);
+  if (f.message) parts.push(f.message);
+  return {
+    name: f.name,
+    email: f.email,
+    phone: f.phone,
+    business: f.business,
+    message: parts.join("\n\n").slice(0, 2000),
+  };
+}
+function setEnquiryStatus(text, kind) {
+  const st = $("#enqStatus");
+  st.textContent = text;
+  st.className = "status" + (kind ? " " + kind : "");
+}
+function setSending(on) {
+  const btn = $("#e_send");
+  if (!btn) return;
+  btn.disabled = on;
+  btn.setAttribute("aria-busy", on ? "true" : "false");
+  btn.textContent = on ? "Sending…" : "Send enquiry";
+}
+function openMailDraft(fields) {
   const href = "mailto:" + encodeURIComponent(ENQUIRY_EMAIL)
-    + "?subject=" + encodeURIComponent("QYRON enquiry from " + payload.name)
-    + "&body=" + encodeURIComponent(enquiryBody());
+    + "?subject=" + encodeURIComponent("QYRON enquiry from " + fields.name)
+    + "&body=" + encodeURIComponent(enquiryBody(fields));
   const a = document.createElement("a");
   a.href = href;
   a.style.display = "none";
   document.body.appendChild(a);
   a.click();
   a.remove();
-  st.textContent = "Your email app should open with a pre-filled message to " + ENQUIRY_EMAIL + ". If it does not, write to that address and include the same details.";
-  st.className = "status ok";
+}
+let enquirySending = false;
+async function postPlatform(body) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), FORM_TIMEOUT_MS);
+  try {
+    const r = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+      signal: ctl.signal,
+    });
+    return r.ok;
+  } catch (e) {
+    return false;
+  } finally {
+    clearTimeout(t);
+  }
+}
+async function submitEnquiry() {
+  if (enquirySending) return;
+  /* Honeypot: a filled hidden website field is spam. Show the same thanks, and do not store or email it. */
+  if ($("#e_web").value) {
+    setEnquiryStatus("Thanks! We will get back to you as soon as we can.", "ok");
+    $("#contact").reset();
+    return;
+  }
+  const fields = readEnquiry();
+  const err = enquiryError(fields);
+  if (err) { setEnquiryStatus(err, "bad"); return; }
+  const payload = {
+    name: fields.name,
+    business: fields.business,
+    segment: fields.segment,
+    contact: [fields.phone, fields.email].filter(Boolean).join(" / ").slice(0, 160),
+    message: fields.message,
+    consent: true,
+    _gotcha: "",
+  };
+  enquirySending = true;
+  let ok = false;
+  let handled = false;
+  try {
+    if (PI && (await submitToPi(payload))) { handled = true; return; }
+    if (!FORM_ENDPOINT) {
+      openMailDraft(fields);
+      setEnquiryStatus("Your email app should open with a pre-filled message to " + ENQUIRY_EMAIL + ". If it does not, write to that address and include the same details.", "ok");
+      handled = true;
+      return;
+    }
+    setSending(true);
+    setEnquiryStatus("Sending your enquiry. This can take about 30 seconds while the server wakes up. Please keep this page open.");
+    ok = await postPlatform(platformBody(fields));
+  } finally {
+    enquirySending = false;
+    setSending(false);
+  }
+  if (handled) return;
+  if (ok) {
+    setEnquiryStatus("Thanks! We will get back to you as soon as we can.", "ok");
+    $("#contact").reset();
+    return;
+  }
+  openMailDraft(fields);
+  setEnquiryStatus("We could not store your enquiry just now, so your email app should open with a pre-filled message to " + ENQUIRY_EMAIL + ". If it does not, write to that address and include the same details.", "bad");
 }
 
 function init() {
